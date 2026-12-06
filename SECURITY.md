@@ -1,43 +1,45 @@
 # Security Policy
 
-## Поддерживаемые версии
+Русский: [SECURITY.ru.md](SECURITY.ru.md)
 
-| Версия | Поддержка |
-|--------|-----------|
-| 0.6.x  | ✅ актуальная |
-| < 0.6  | ❌ не поддерживается |
+## Supported Versions
 
-## Как сообщить об уязвимости
+| Version | Support |
+| --- | --- |
+| 0.6.x  | ✅ current |
+| < 0.6  | ❌ unsupported |
 
-Используйте **приватные сообщения о безопасности GitHub** (Security → Advisories → «Report a vulnerability») в этом репозитории — это конфиденциальный канал. Публичные issue для сообщений об уязвимостях не используйте.
+## Reporting a Vulnerability
 
-Ответ — в течение 14 дней; после выпуска исправления публикуется релиз и advisories.
+Use **GitHub private vulnerability reporting** (Security → Advisories → "Report a vulnerability") in this repository — it is a confidential channel. Do not use public issues for vulnerability reports.
 
-## Модель безопасности DocGen
+The response comes within 14 days; after a fix is released, a release and advisories are published.
 
-### Архитектура без сервера
+## DocGen Security Model
 
-Начиная с 0.2.0 (текущая архитектура — 0.6.x) DocGen — **статическое клиентское приложение** (web/Android/десктоп):
+### No-server architecture
 
-- Каталог шаблонов — статические данные, встроенные в приложение.
-- Генерация .docx/.pdf выполняется на устройстве пользователя (docx, pdf-lib).
-- Серверная часть, API, база данных и аутентификация отсутствуют по дизайну.
-- Приложение не отправляет пользовательские данные никуда; единственные исходящие переходы — официальные госпорталы по ссылкам на карточках (по явному клику пользователя).
+Since 0.2.0 (the current architecture — 0.6.x) DocGen is a **static client-side application** (web/Android/desktop):
 
-### Поверхность атаки
+- The template catalog is static data embedded in the app.
+- Generation of .docx/.pdf runs on the user's device (docx, pdf-lib).
+- Backend, API, database and authentication are absent by design.
+- The app does not send user data anywhere; the only outbound navigations are the official government portals linked on the cards (on an explicit user click).
 
-- **Скомпрометированные зависимости**: сборка CI воспроизводима (`bun.lock`), все `actions/` в workflow запины по SHA-256, публикация релиза — только из CI репозитория.
-- **Подпись Android**: APK подписывается upload-ключом, который существует только в GitHub Secrets (base64) и в локальной резервной копии владельца. В workflow зашит SHA-256 пин ключа и сертификата — подмена секрета или ключа останавливает сборку. Ключ в git не попадает (см. `.gitignore`).
-- **Десктоп (Electron)**: `contextIsolation: true`, `nodeIntegration: false`, `sandbox: true`, внешние ссылки открываются в системном браузере. Приложение не подписано коммерческим сертификатом (SmartScreen/Gatekeeper предупреждают) — сверяйте SHA-256 файлов из `SHA256SUMS.txt` релиза.
-- **Web-развёртывание**: статика; рекомендуется HTTPS-хостинг и заголовки CSP на усмотрение администратора, например:
+### Attack surface
+
+- **Compromised dependencies**: the CI build is reproducible (`bun.lock`), all `actions/` in the workflows are pinned by SHA-256, release publishing — only from the repository's CI.
+- **Android signing**: the APK is signed with an upload key that exists only in GitHub Secrets (base64) and in the owner's local backup. The workflow has a built-in SHA-256 pin of the key and certificate — substituting the secret or the key halts the build. The key never gets into git (see `.gitignore`).
+- **Desktop (Electron)**: `contextIsolation: true`, `nodeIntegration: false`, `sandbox: true`, external links open in the system browser. The app is not signed with a commercial certificate (SmartScreen/Gatekeeper warn about it) — verify the SHA-256 of the files against the release's `SHA256SUMS.txt`.
+- **Web deployment**: static files; HTTPS hosting and CSP headers at the administrator's discretion are recommended, for example:
   `Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'`
-  (inline-стили нужны печатным стилям Next.js).
+  (inline styles are needed by the Next.js print styles).
 
-### Известные ограничения
+### Known limitations
 
-- Данные, введённые в формы, хранятся только в памяти страницы и localStorage (язык/страна онбординга); на общих компьютерах это остаётся локально, но не защищено от локального доступа к профилю браузера.
-- Печатные формы не являются юридической консультацией; актуальность реквизитов и норм проверяйте по официальным источникам стран.
+- Data entered into the forms is stored only in the page's memory and localStorage (the onboarding language/country); on shared computers it stays local but is not protected against local access to the browser profile.
+- The printable forms are not legal advice; verify the currency of the details and provisions against the countries' official sources.
 
-## Права
+## Rights
 
 All rights reserved. This code is for viewing purposes only. You are not allowed to use, copy, distribute, or modify this code.

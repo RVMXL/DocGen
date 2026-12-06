@@ -1,434 +1,472 @@
 # Changelog
 
-Все заметные изменения DocGen фиксируются в этом файле; порядок — обратный
-хронологический, дата версии = дата релизного тега в git. Формат выдержан в
-духе Keep a Changelog, версии — semver (теги `vX.Y.Z`).
+[Русский](CHANGELOG.ru.md) | English
 
-**Политика выпуска:** все релизы публикуются с пометкой **prerelease** — до
-накопления обратной связи от пользователей. Пуш тега `v*` запускает
-release-конвейер: юнит-тесты, smoke-проверки, сборка всех платформ (Windows /
-Linux / macOS / Android / web) одним выпуском. macOS-артефакт нередко
-появляется в релизе позже остальных — mac-раннеры GitHub стоят в очереди.
+All notable changes to DocGen are recorded in this file; the order is reverse
+chronological, and a version's date = the date of its release tag in git. The
+format follows the spirit of Keep a Changelog, and versions follow semver
+(`vX.Y.Z` tags).
 
-История изменений по версиям дублируется в примечаниях к релизам; полный diff —
-по ссылкам «Full Changelog» на странице релиза.
+**Release policy:** all releases are published marked **prerelease** — until
+user feedback accumulates. A push of a `v*` tag triggers the release pipeline:
+unit tests, smoke checks, and a build of all platforms (Windows / Linux /
+macOS / Android / web) in a single release. The macOS artifact often appears
+in the release later than the rest — GitHub's macOS runners are queued.
+
+The per-version change history is duplicated in the release notes; the full
+diff is available via the "Full Changelog" links on the release page.
 
 ## [0.6.2] — 2026-10-25
 
-### Добавлено
+### Added
 
-- **PDF-типографика (ENG-3…6, волна 2 аудита)** — выключка: последняя строка
-  абзаца больше не растягивается; CJK-документы (zh/ja/ko) набираются посимвольным
-  переносом с правилами кансоку и межзнаковой выключкой; части подписи при
-  переполнении переносятся на новую строку без наложения; нумерация страниц
-  многостраничных PDF — по стандарту страны (ГОСТ-семейство: 10 стран — посредине
-  верхнего поля со второй страницы, прочие — нижнее поле).
-- **i18n-полнота** — описания шаблонов на языке документа (descDoc) для 580
-  шаблонов в 25 языках; названия всех 38 стран (nameI18n) и 38 категорий
-  каталога (titleI18n) на 26 языках интерфейса; в check-data добавлен гейт
-  descDoc; цензус — tools/census-i18n.ts.
-- **Справка с места работы для Италии** — it-work-certificato (certificato di
-  lavoro, ст. 2124 Гражданского кодекса Италии, веб-верифицировано); матрица
-  «ядро × 38 стран» теперь без пробелов. 1295 шаблонов.
-- **Процесс** — шаблоны issue и PR, чек-лист релиза (docs/release-checklist.md),
-  CODEOWNERS, Dependabot (npm + GitHub Actions, weekly), отдельный шаг
-  `tsc --noEmit` в CI.
-- **Процесс (волна 3)** — `concurrency` c cancel-in-progress в ci.yml;
-  CI/Release бейджи в README; проверка PDF-сэмплов `tools/emit-pdf-samples.ts`
-  теперь в репозитории (под tsc-гейтом).
+- **PDF typography (ENG-3…6, audit wave 2)** — justification: the last line of
+  a paragraph no longer stretches; CJK documents (zh/ja/ko) are typeset with
+  per-character line breaking under kinsoku rules and inter-character
+  justification; signature parts wrap to a new line on overflow without
+  overlapping; multi-page PDFs get page numbering per the country's standard
+  (GOST family: 10 countries — centered in the top margin from the second page
+  onward, the rest — the bottom margin).
+- **i18n completeness** — template descriptions in the document language
+  (descDoc) for 580 templates across 25 languages; the names of all 38
+  countries (nameI18n) and 38 catalog categories (titleI18n) in 26 interface
+  languages; a descDoc gate added to check-data; the census —
+  tools/census-i18n.ts.
+- **Employment certificate for Italy** — it-work-certificato (certificato di
+  lavoro, Art. 2124 of the Italian Civil Code, web-verified); the
+  "core × 38 countries" matrix now has no gaps. 1295 templates.
+- **Process** — issue and PR templates, a release checklist
+  (docs/release-checklist.md), CODEOWNERS, Dependabot (npm + GitHub Actions,
+  weekly), a separate `tsc --noEmit` step in CI.
+- **Process (wave 3)** — `concurrency` with cancel-in-progress in ci.yml;
+  CI/Release badges in README; the PDF sample check `tools/emit-pdf-samples.ts`
+  is now in the repository (under the tsc gate).
 
-### Исправлено
+### Fixed
 
-- **ENG-14 (P2, волна 3)** — данные формы терялись при возврате из предпросмотра:
-  стек экранов пересоздавал форму пустой. Ввод живёт в стеке (initialData),
-  возврат «Назад» показывает заполненные поля.
-- **UX (волна 3)** — фокус на первое незаполненное поле при провале валидации;
-  Enter в однострочных полях генерирует документ (в textarea — перенос строки);
-  каталог: восстанавливается позиция скролла при возврате из группы, поиск —
-  `type="search"` (нативная очистка), имя страны локализовано; онбординг: страны
-  ищутся по языку интерфейса и по nameI18n (26 локалей), а не только ru/en;
-  в WebView (Capacitor) скрыта мёртвая кнопка «Печать» (window.print не работает).
-- **Legal (волна 3)** — дисклеймер «информационно-справочный характер, не
-  юридическая консультация» добавлен в footerNote всех 28 локалей интерфейса;
-  release-checklist ссылался на скрипт вне git — путь исправлен.
-- **ENG-25 (P1, найден в волне 2)** — runtime-субсеттинг pdf-lib/fontkit ломал
-  рендер CJK-шрифтов: все китайские/японские/корейские PDF с v0.6.0 печатались
-  с пустыми знаками (структурные тесты дефект не ловили). Подмножества
-  DocGenZh/Ja/Ko теперь встраиваются целиком; PDF ≈ 1–1,5 МБ вместо 30 КБ,
-  текст полный (эмпирика pdftoppm/pdftotext + антирегресс-тест).
-- **Аннекс A: 14 правовых оснований** — CRA 2015 s. 20/49 (Великобритания,
-  товары/услуги), Korkolaki 633/1982 (Финляндия), ν. 4387/2016 (ЕФКА, Греция),
-  Décret Paysage 07.11.2013 (Бельгия), CT art. 345.º и Lei 7/2009 art. 33.º–47.º
-  (Португалия), tvisteloven kap. 3 (Норвегия), 行政不服審査法 平成26年法律第68号
-  (Япония), 소비자기본법 제16조 (Корея), India Post Office Act 2023 (Индия),
-  ст. 44 273-ФЗ, ст. 10 и ч. 1 ст. 14 255-ФЗ (Россия), Funktionærloven § 2a и
-  Ferieloven nr. 910/2019 (Дания), ITA s. 220(3.1) (Канада); TPL-23 (Турция)
-  проверен — корректен.
-- **SEC** — Content-Security-Policy и referrer-политика в разметке (defense-in-depth
-  статического экспорта; браузерный смоук без ошибок); снят
-  typescript.ignoreBuildErrors: сборка падает на регрессии типов, `tsc --noEmit`
-  чист (в src исправлено 8 скрытых ошибок, удалены мёртвые use-toast.ts и
-  gen-ru.ts, объявлен tailwindcss-animate); SECURITY.md актуализирован (0.6.x).
-- **docx** — мёртвый фолбэк «Подпись: …» в signature-блоке удалён окончательно
-  (rightText обязателен типом), неиспользуемый параметр кегля убран.
-- **LEGAL/licenses** — добавлен LICENSE (проприетарный: использование релизных
-  сборок разрешено, код — ознакомление/аудит), THIRD-PARTY-NOTICES актуализирован
-  (react-toast/ui-toast убраны, плагины Capacitor дополнены), раздел «Лицензия»
-  в README, `license: UNLICENSED` в package.json.
-- **Capacitor 7 → 8** — core/android/cli обновлены до ^8 (плагины были ^8);
-  тулчейн соответствовал требованиям v8 (AGP 8.7.2, SDK 35, Java 21); sync вычистил
-  мёртвый capacitor-toast. Эмуляторный smoke — волна 3 (нужен Android SDK).
+- **ENG-14 (P2, wave 3)** — form data was lost when returning from the
+  preview: the screen stack recreated the form empty. Input now lives in the
+  stack (initialData), and "Back" shows the filled-in fields.
+- **UX (wave 3)** — focus moves to the first unfilled field when validation
+  fails; Enter in single-line fields generates the document (in a textarea —
+  a line break); catalog: the scroll position is restored when returning from
+  a group, search uses `type="search"` (native clearing), the country name is
+  localized; onboarding: countries are searched by the interface language and
+  by nameI18n (26 locales), not only ru/en; in the WebView (Capacitor) the
+  dead "Print" button is hidden (window.print does not work).
+- **Legal (wave 3)** — the disclaimer "informational and reference in nature,
+  not legal advice" added to footerNote in all 28 interface locales;
+  release-checklist referenced a script outside git — path fixed.
+- **ENG-25 (P1, found in wave 2)** — runtime subsetting in pdf-lib/fontkit
+  broke CJK font rendering: all Chinese/Japanese/Korean PDFs since v0.6.0
+  printed with blank glyphs (the structural tests did not catch the defect).
+  The DocGenZh/Ja/Ko subsets are now embedded in full; PDF ≈ 1–1.5 MB instead
+  of 30 KB, with complete text (pdftoppm/pdftotext empirical checks + an
+  anti-regression test).
+- **Annex A: 14 legal bases** — CRA 2015 s. 20/49 (United Kingdom,
+  goods/services), Korkolaki 633/1982 (Finland), ν. 4387/2016 (EFKA, Greece),
+  Décret Paysage 07.11.2013 (Belgium), CT art. 345.º and Lei 7/2009
+  art. 33.º–47.º (Portugal), tvisteloven kap. 3 (Norway), 行政不服審査法
+  平成26年法律第68号 (Japan), 소비자기본법 제16조 (South Korea), India Post
+  Office Act 2023 (India), Art. 44 of Federal Law No. 273-FZ, Art. 10 and
+  Part 1 of Art. 14 of Federal Law No. 255-FZ (Russia), Funktionærloven § 2a
+  and Ferieloven nr. 910/2019 (Denmark), ITA s. 220(3.1) (Canada); TPL-23
+  (Turkey) checked — correct.
+- **SEC** — Content-Security-Policy and a referrer policy in the markup
+  (defense-in-depth for the static export; the browser smoke runs without
+  errors); typescript.ignoreBuildErrors removed: the build fails on type
+  regressions, `tsc --noEmit` is clean (8 hidden errors fixed in src, the
+  dead use-toast.ts and gen-ru.ts removed, tailwindcss-animate declared);
+  SECURITY.md brought up to date (0.6.x).
+- **docx** — the dead "Signature: …" fallback in the signature block removed
+  for good (rightText is required by the type), the unused font-size parameter
+  dropped.
+- **LEGAL/licenses** — LICENSE added (proprietary: use of the release builds
+  is allowed, the code is for review/audit), THIRD-PARTY-NOTICES brought up
+  to date (react-toast/ui-toast removed, Capacitor plugins expanded), a
+  "License" section in README, `license: UNLICENSED` in package.json.
+- **Capacitor 7 → 8** — core/android/cli updated to ^8 (the plugins were
+  already ^8); the toolchain met the v8 requirements (AGP 8.7.2, SDK 35,
+  Java 21); sync cleaned out the dead capacitor-toast. Emulator smoke —
+  wave 3 (requires the Android SDK).
 
-### Удалено
+### Removed
 
-- **Dead code (волна 3)** — tools/tmp (12 черновых файлов), хук use-mobile,
-  isTemplateKind, templateBySlug, tailwind.config.ts и зависимость
-  tailwindcss-animate (Tailwind v4 CSS-first — конфиг никогда не читался);
-  мёртвые фолбэки «Приложение:»/«________» в предпросмотре (label/rightText
-  обязательны гейтом волны 1).
+- **Dead code (wave 3)** — tools/tmp (12 draft files), the use-mobile hook,
+  isTemplateKind, templateBySlug, tailwind.config.ts and the
+  tailwindcss-animate dependency (Tailwind v4 is CSS-first — the config was
+  never read); the dead "Attachment:"/"________" fallbacks in the preview
+  (label/rightText made mandatory by the wave 1 gate).
 
-### Изменено
+### Changed
 
-- docs/audit-fix-plan.md: Аннекс B → отчёт волны 2, Аннекс C → отчёт волны 3
-  (14 строк в audit-fix-plan.csv: dead code, UX, гигиена, legal, оценка
-  post-claims — нецелесообразно); audit-fix-plan.csv — 279 строк; бампы шести
-  экшенов Dependabot применены в main, PR закрыты.
+- docs/audit-fix-plan.md: Annex B → the wave 2 report, Annex C → the wave 3
+  report (14 rows in audit-fix-plan.csv: dead code, UX, hygiene, legal, the
+  post-claims assessment — deemed inexpedient); audit-fix-plan.csv — 279 rows;
+  the six Dependabot action bumps applied to main, PRs closed.
 
 ## [0.6.1] — 2026-10-25
 
-### Исправлено
+### Fixed
 
-- **ENG-1 (P1)** — кэш шрифтов pdf-lib хранил байты, а не объекты: повторная
-  генерация PDF того же языка больше не выдаёт битый файл (второй документ
-  встраивает шрифты заново; юнит-тест «10 генераций подряд» + эмпирический
-  прогон pdftoppm без ошибок).
-- **LEG-1 (P1)** — подмножества Noto Serif SC/JP/KR переименованы в «DocGen
-  Serif Zh/Ja/Ko» (nameID 1/3/4/6/16/17; атрибуция nameID 0/13/14 сохранена):
-  устранено нарушение Reserved Font Name по SIL OFL 1.1 §3. Переименование
-  вшито в tools/make-cjk-fonts.py, в CI добавлен гейт
-  tools/rename-font-names.py --check.
-- **LEG-2/LEG-4 (P1/P2)** — рядом со шрифтами распространяются тексты лицензий:
-  gpl-3.0.txt (FreeSerif, GPLv3 + шрифтовое исключение), OFL-1.1.txt
-  (Liberation, Noto-подмножества) и уведомление README-fonts.txt; файлы
-  попадают во все каналы (out/, web.zip, APK, установщики).
-- **TPL-1 (P2)** — 210 «мёртвых полей» формы (значение не попадало в документ)
-  закрыты: 192 вставкой плейсхолдеров в тело на языке документа, 18 удалением
-  дублей. В tools/check-data.ts добавлен гейт «каждое поле → плейсхолдер».
-- **TPL-2…TPL-10 (P2)** — девять неверных правовых оснований: ст. 84 323-ФЗ +
-  ПП № 736 (платные медуслуги), ст. 9.1 81-ФЗ (единое пособие), приказ
-  Минтруда № 538н (пенсии), BW 7:611a и 7:656 (Нидерланды — отпуск и
-  getuigschrift), Закон № 1545-IX (Украина), ТК РУз ЗРУ-798, Legea
-  258-XVI/2004 (Молдова), 20 дней отпуска по LFT (Мексика, реформа 2023);
-  mojibake в fi.ts и артефакт «?» в tj.ts.
-- **ENG-2 (P2)** — смонтирован контейнер тостов sonner: успех/ошибка генерации
-  теперь видны пользователю; удалены мёртвые зависимости @capacitor/toast и
-  @radix-ui/react-toast.
-- **ENG-7 (P3)** — фолбэк «Приложение:» удалён из генераторов: у всех 81
-  attachment-блока явный локализованный label («附件：», «Anexo:», «Қосымша:»,
-  «Ilova:», «Тиркеме:», «Замима:», «Приложение:»), поле label сделано
-  обязательным в типе DocBlock; мёртвый фолбэк «Подпись:» удалён
-  (rightText обязателен).
+- **ENG-1 (P1)** — the pdf-lib font cache stored bytes instead of objects:
+  regenerating a PDF for the same language no longer produces a corrupted
+  file (the second document embeds the fonts anew; a "10 generations in a
+  row" unit test + an empirical pdftoppm run with no errors).
+- **LEG-1 (P1)** — the Noto Serif SC/JP/KR subsets renamed to "DocGen Serif
+  Zh/Ja/Ko" (nameID 1/3/4/6/16/17; the nameID 0/13/14 attribution preserved):
+  resolves the Reserved Font Name violation under SIL OFL 1.1 §3. The
+  renaming is baked into tools/make-cjk-fonts.py, and a
+  tools/rename-font-names.py --check gate added to CI.
+- **LEG-2/LEG-4 (P1/P2)** — the license texts are distributed alongside the
+  fonts: gpl-3.0.txt (FreeSerif, GPLv3 + the font exception), OFL-1.1.txt
+  (Liberation, the Noto subsets) and the README-fonts.txt notice; the files
+  reach all delivery channels (out/, web.zip, APK, installers).
+- **TPL-1 (P2)** — 210 "dead" form fields (the value never reached the
+  document) closed: 192 by inserting placeholders into the body in the
+  document language, 18 by removing duplicates. An "every field →
+  placeholder" gate added to tools/check-data.ts.
+- **TPL-2…TPL-10 (P2)** — nine incorrect legal bases: Art. 84 of Federal Law
+  No. 323-FZ + Government Decree No. 736 (paid medical services), Art. 9.1 of
+  Federal Law No. 81-FZ (the unified benefit), Ministry of Labor Order
+  No. 538n (pensions), BW 7:611a and 7:656 (Netherlands — vacation and
+  getuigschrift), Law No. 1545-IX (Ukraine), the Labor Code of Uzbekistan
+  ZRU-798, Legea 258-XVI/2004 (Moldova), 20 vacation days under the LFT
+  (Mexico, the 2023 reform); mojibake in fi.ts and a "?" artifact in tj.ts.
+- **ENG-2 (P2)** — the sonner toast container is mounted: generation
+  success/errors are now visible to the user; the dead @capacitor/toast and
+  @radix-ui/react-toast dependencies removed.
+- **ENG-7 (P3)** — the "Attachment:" fallback removed from the generators:
+  all 81 attachment blocks have an explicit localized label ("附件：",
+  "Anexo:", "Қосымша:", "Ilova:", "Тиркеме:", "Замима:", "Приложение:"),
+  and the label field is made required in the DocBlock type; the dead
+  "Signature:" fallback removed (rightText is required).
 
-### Изменено
+### Changed
 
-- docs/audit-fix-plan.md + docs/audit-fix-plan.csv — план исправлений по
-  аудиту (волна 1 закрыта; веб-верификация TPL-16…35: 13 правок подтверждено,
-  5 — ошибки аудита, включая Vuosilomalaki 162/2005, 支付令 221–222, ПП № 1720).
+- docs/audit-fix-plan.md + docs/audit-fix-plan.csv — the audit fix plan
+  (wave 1 closed; web verification of TPL-16…35: 13 fixes confirmed, 5 —
+  audit errors, including Vuosilomalaki 162/2005, 支付令 221–222, Government
+  Decree No. 1720).
 
 ## [0.6.0] — 2026-10-22
 
-### Добавлено
+### Added
 
-- **Волна 6: 8 стран развитой бюрократии** — каталог вырос с 30 до 38 стран
-  и с 1054 до 1294 шаблонов (по 30 на новую страну): **Нидерланды**
-  (Rijksoverheid/MijnOverheid; BW 7 — Burgerlijk Wetboek: BW 7:634 (4×
-  недельная норма отпускных), BW 7:629 (зарплата при болезни), WAZO,
-  Wet flexibel werken, BW 6:82 ingebrekestelling, Wkkgz, WGBO, Awb 6:7
-  — bezwaarschrift 6 недель, Kifid, SVB/AOW), **Бельгия** (belgium.be;
-  Loi du 3 juillet 1978, Code du travail, Livre VI/VII Code de droit
-  économique, sommation interpellative — Code judiciaire art. 1144, RGPD/
-  Loi 30 juillet 2018 (APD), Loi du 22 août 2002 (права пациента), Loi
-  du 20 février 1991 (bail résidentiel), CPAS — Loi du 12 avril 1965,
-  Service fédéral des Pensions; шаблоны на французском — одном из трёх
-  официальных языков), **Португалия** (gov.pt/ePortugal; Código do
-  Trabalho — art. 238 (22 dias úteis), art. 366 (préaviso 30 dias),
-  Lei 84/2012 (licença parental), Lei 24/96 + DL 67/2003, Código Civil
-  (constituição em mora, mútuo, vizinhança), CPA (DL 4/2020), CNPD,
-  LGT — reclamação graciosa, DL 84/2021 (SysReclama/Banco de Portugal),
-  NRAU (Lei 6/2006), DL 9/2007 (ruído)), **Швеция** (Skatteverket/
-  Försäkringskassan; Semesterlagen 1977:480 (25 dagar), LAS 1982:80
-  (uppsägningstid 1 månad), Föräldraledighetslagen 1995:584, sjuklönelagen,
-  Konsumentköplagen 2022:260, Kronofogden — betalningsföreläggande, IMY
-  (GDPR), JO, ARN, Skatteförfarandelagen 2011:1244, Patientlagen 2014:821,
-  Patientdatalagen 2008:355, Skollagen 2010:800), **Норвегия** (Altinn/NAV;
-  ferieloven (25 arbeidsdager), arbeidsmiljøloven § 15-3, folketrygdloven
-  (sykepenger, foreldrepenger, alderspensjon), forbrukerkjøpsloven,
-  husleieloven, forliksrådet, skattebetalingsloven, pasient- og
-  brukerrettighetsloven, opplæringsloven, gjeldsbrevlova), **Дания**
-  (borger.dk/skat.dk; ferieloven (5 ugers), funktionærloven, barselsloven
-  2021, købeloven, lejeloven, Datatilsynet, Folketingets Ombudsmand,
-  Ankestyrelsen (frist 4 uger), Skattekontrolloven, Sundhedsloven
-  (patientklagenævn), Folkeskoleloven), **Финляндия** (Suomi.fi/Kela;
-  vuosilomalaki 162/2005 (24 arkipäivää), työsopimuslaki 55/2001
-  (irtisanomisaika), perhevapaalaki, kuluttajansuojalaki 38/1978,
-  asuinhunoneiston vuokrauslaki 481/1995, velkakirjalaki 622/1947,
-  tietosuojalaki, verotusmenettelylaki 1558/1995, sosiaaliturvan
-  muutoksenhaku (Kela → lautakunta), potilaslaki 785/1992, potilastietolaki
-  22/2019, perusopetuslaki 628/1998, yliopistolaki 558/2009), **Греция**
-  (gov.gr/AADE; π.δ. 741/2016 (κανονική άδεια — 20 εργάσιμες), ν. 3899/2010
-  (προειδοποίηση απόλυσης), ΑΚ (καταγγελία, ζημίες, μίσθωση, δάνειο,
-  εξουσιοδότηση), ΚΠολΔ, ν. 2251/1994 (ΓΓΚ), ν. 4624/2019 (Αρχή
-  Προστασίας Δεδομένων), ν. 3094/2003 (Συνήγορος του Πολίτη), ΚΦΔ
-  ν. 4174/2013 (ενδικοφανής προσφυγή), ΕΦΚА ν. 4389/2016, ν. 4670/2020,
-  ν. 4213/2013 (υγεία), ν. 4186/2013, ν. 4957/2022, ΕΕΤТ).
-- **6 новых языков** интерфейса и документов (28-й язык — нидерландский,
-  шведский, норвежский букмол, датский, финский, греческий): UI-словари
-  всех 28 локалей, длинные даты («1 januari 2026», «15 mars 2026»,
-  «1. januar 2026», «1. marts 2026», «1. tammikuuta 2026» — партитив,
-  «1 Ιανουαρίου 2026» — родительный падеж).
-- **Национальные стандарты оформления** для 8 новых стран: практика
-  NEN 4005 (Нидерланды), трёхъязычные конвенции (Бельгия), практика
-  Código do Procedimento Administrativo (Португалия), Myndigheternas
-  skrivregler/Språkrådet (Швеция), рекомендации Språkrådet (Норвегия),
-  Dansk Sprognævn (Дания), Kirjesuositukset/Kotimaisten kielten keskus
-  (Финляндия), практика госорганов Греции — поля 25 мм, 12 pt, блок-стиль.
-- Официальные порталы в карточках стран: Rijksoverheid + MijnOverheid
+- **Wave 6: 8 countries with advanced bureaucracy** — the catalog grew from
+  30 to 38 countries and from 1054 to 1294 templates (30 per new country):
+  **Netherlands** (Rijksoverheid/MijnOverheid; BW 7 — Burgerlijk Wetboek:
+  BW 7:634 (4× the weekly vacation pay norm), BW 7:629 (wages during
+  illness), WAZO, Wet flexibel werken, BW 6:82 ingebrekestelling, Wkkgz,
+  WGBO, Awb 6:7 — bezwaarschrift 6 weeks, Kifid, SVB/AOW), **Belgium**
+  (belgium.be; Loi du 3 juillet 1978, Code du travail, Livre VI/VII Code de
+  droit économique, sommation interpellative — Code judiciaire art. 1144,
+  RGPD/Loi 30 juillet 2018 (APD), Loi du 22 août 2002 (patient rights),
+  Loi du 20 février 1991 (residential lease), CPAS — Loi du 12 avril 1965,
+  Service fédéral des Pensions; templates in French — one of the three
+  official languages), **Portugal** (gov.pt/ePortugal; Código do Trabalho —
+  art. 238 (22 dias úteis), art. 366 (préaviso 30 dias), Lei 84/2012
+  (licença parental), Lei 24/96 + DL 67/2003, Código Civil (constituição em
+  mora, mútuo, vizinhança), CPA (DL 4/2020), CNPD, LGT — reclamação
+  graciosa, DL 84/2021 (SysReclama/Banco de Portugal), NRAU (Lei 6/2006),
+  DL 9/2007 (ruído)), **Sweden** (Skatteverket/Försäkringskassan;
+  Semesterlagen 1977:480 (25 dagar), LAS 1982:80 (uppsägningstid 1 månad),
+  Föräldraledighetslagen 1995:584, sjuklönelagen, Konsumentköplagen
+  2022:260, Kronofogden — betalningsföreläggande, IMY (GDPR), JO, ARN,
+  Skatteförfarandelagen 2011:1244, Patientlagen 2014:821, Patientdatalagen
+  2008:355, Skollagen 2010:800), **Norway** (Altinn/NAV; ferieloven (25
+  arbeidsdager), arbeidsmiljøloven § 15-3, folketrygdloven (sykepenger,
+  foreldrepenger, alderspensjon), forbrukerkjøpsloven, husleieloven,
+  forliksrådet, skattebetalingsloven, pasient- og brukerrettighetsloven,
+  opplæringsloven, gjeldsbrevlova), **Denmark** (borger.dk/skat.dk;
+  ferieloven (5 ugers), funktionærloven, barselsloven 2021, købeloven,
+  lejeloven, Datatilsynet, Folketingets Ombudsmand, Ankestyrelsen
+  (frist 4 uger), Skattekontrolloven, Sundhedsloven (patientklagenævn),
+  Folkeskoleloven), **Finland** (Suomi.fi/Kela; vuosilomalaki 162/2005
+  (24 arkipäivää), työsopimuslaki 55/2001 (irtisanomisaika), perhevapaalaki,
+  kuluttajansuojalaki 38/1978, asuinhunoneiston vuokrauslaki 481/1995,
+  velkakirjalaki 622/1947, tietosuojalaki, verotusmenettelylaki 1558/1995,
+  sosiaaliturvan muutoksenhaku (Kela → lautakunta), potilaslaki 785/1992,
+  potilastietolaki 22/2019, perusopetuslaki 628/1998, yliopistolaki
+  558/2009), **Greece** (gov.gr/AADE; π.δ. 741/2016 (κανονική άδεια —
+  20 εργάσιμες), ν. 3899/2010 (προειδοποίηση απόλυσης), ΑΚ (καταγγελία,
+  ζημίες, μίσθωση, δάνειο, εξουσιοδότηση), ΚΠολΔ, ν. 2251/1994 (ΓΓΚ),
+  ν. 4624/2019 (Αρχή Προστασίας Δεδομένων), ν. 3094/2003 (Συνήγορος του
+  Πολίτη), ΚΦΔ ν. 4174/2013 (ενδικοφανής προσφυγή), ΕΦΚА ν. 4389/2016,
+  ν. 4670/2020, ν. 4213/2013 (υγεία), ν. 4186/2013, ν. 4957/2022, ΕΕΤТ).
+- **6 new languages** for the interface and documents (the 28th language —
+  Dutch, Swedish, Norwegian Bokmål, Danish, Finnish, Greek): UI dictionaries
+  for all 28 locales, long dates ("1 januari 2026", "15 mars 2026",
+  "1. januar 2026", "1. marts 2026", "1. tammikuuta 2026" — partitive,
+  "1 Ιανουαρίου 2026" — genitive).
+- **National formatting standards** for the 8 new countries: NEN 4005
+  practice (Netherlands), trilingual conventions (Belgium), the practice of
+  the Código do Procedimento Administrativo (Portugal), Myndigheternas
+  skrivregler/Språkrådet (Sweden), Språkrådet recommendations (Norway),
+  Dansk Sprognævn (Denmark), Kirjesuositukset/Kotimaisten kielten keskus
+  (Finland), the practice of Greece's government agencies — 25 mm margins,
+  12 pt, block style.
+- Official portals in the country cards: Rijksoverheid + MijnOverheid
   (DigiD), belgium.be + SocialSecurity (itsme), gov.pt + ePortugal
   (Chave Móvel Digital), Skatteverket + Försäkringskassan (BankID),
   Altinn + NAV (MinID), borger.dk + skat.dk (MitID), Suomi.fi + Kela
-  (онлайн-банкинг), gov.gr + AADE (Taxisnet).
-- **Волна 5: 8 стран с развитой бюрократией** — каталог вырос с 22 до 30
-  стран и с 798 до 1054 шаблонов (по 32 на новую страну): **Великобритания**
-  (GOV.UK; Employment Rights Act 1996, Working Time Regulations 1998,
-  Consumer Rights Act 2015, CPR — letter before claim/small claims,
-  TMA 1970), **Канада** (canada.ca; Canada Labour Code, Income Tax Act
-  s.165 Notice of Objection, EI/CPP пересмотры, PIPEDA), **Индия**
+  (online banking), gov.gr + AADE (Taxisnet).
+- **Wave 5: 8 countries with advanced bureaucracy** — the catalog grew from
+  22 to 30 countries and from 798 to 1054 templates (32 per new country):
+  **United Kingdom** (GOV.UK; Employment Rights Act 1996, Working Time
+  Regulations 1998, Consumer Rights Act 2015, CPR — letter before claim/small
+  claims, TMA 1970), **Canada** (canada.ca; Canada Labour Code, Income Tax
+  Act s.165 Notice of Objection, EI/CPP reconsiderations, PIPEDA), **India**
   (india.gov.in; Consumer Protection Act 2019, RTI Act 2005, NI Act s.138,
-  BNSS 2023 — FIR и алименты, EPF/EPS, RBI Customer Protection),
-  **Испания** (administracion.gob.es; Estatuto de los Trabajadores,
-  Ley 39/2015, Ley 3/2014, LGSS, LAU, Ley 41/2002), **Мексика**
-  (gob.mx/PROFECO; LFT, CFF — devolución/recurso de revocación, LFPC,
-  CONDUSEF, LFPDPPP), **Италия** (italia.gov.it/SPID; Codice Civile,
-  Codice del Consumo, L. 241/1990, TUB, Assegno Unico, autocertificazione
-  DPR 445/2000), **Швейцария** (ch.ch; OR, SchKG — Rechtsvorschlag 10
-  дней, revDSG 2023, AHV/IV/KVG), **Австрия** (oesterreich.gv.at; AngG,
-  UrlG, KSchG, BAO §§ 212/251, MRG, ASVG, AlVG).
-- **Итальянский язык** интерфейса и документов (22-й язык): UI-словарь,
-  длинные даты («15 marzo 2026», 1-е число — с ординалом «1º gennaio»).
-- **Национальные стандарты оформления** для 8 новых стран: практика
-  GOV.UK Style Guide (Великобритания, refUrl на style-guide), The Canadian
-  Style (Канада), Manual of Office Procedure DoPT (Индия — левое поле
-  30 мм под подшивку), практика DIN 5008 (Швейцария и Австрия), конвенции
-  с блок-стилем (Испания, Италия) и с красной строкой (Мексика).
-- Официальные порталы в карточках стран: GOV.UK, canada.ca, india.gov.in +
+  BNSS 2023 — FIR and alimony, EPF/EPS, RBI Customer Protection), **Spain**
+  (administracion.gob.es; Estatuto de los Trabajadores, Ley 39/2015,
+  Ley 3/2014, LGSS, LAU, Ley 41/2002), **Mexico** (gob.mx/PROFECO; LFT,
+  CFF — devolución/recurso de revocación, LFPC, CONDUSEF, LFPDPPP),
+  **Italy** (italia.gov.it/SPID; Codice Civile, Codice del Consumo,
+  L. 241/1990, TUB, Assegno Unico, autocertificazione DPR 445/2000),
+  **Switzerland** (ch.ch; OR, SchKG — Rechtsvorschlag 10 days, revDSG 2023,
+  AHV/IV/KVG), **Austria** (oesterreich.gv.at; AngG, UrlG, KSchG,
+  BAO §§ 212/251, MRG, ASVG, AlVG).
+- **Italian** for the interface and documents (the 22nd language): UI
+  dictionary, long dates ("15 marzo 2026", the 1st of the month — with the
+  ordinal "1º gennaio").
+- **National formatting standards** for the 8 new countries: the GOV.UK
+  Style Guide practice (United Kingdom, a refUrl to the style-guide), The
+  Canadian Style (Canada), Manual of Office Procedure DoPT (India — a 30 mm
+  left margin for filing), DIN 5008 practice (Switzerland and Austria),
+  conventions with block style (Spain, Italy) and with a first-line indent
+  (Mexico).
+- Official portals in the country cards: GOV.UK, canada.ca, india.gov.in +
   myGov, administracion.gob.es + Sede electrónica, gob.mx + PROFECO,
   italia.gov.it + SPID, ch.ch, oesterreich.gv.at.
-- **Национальные стандарты оформления документов** для всех 22 стран: реестр
-  `src/data/standards.ts` — ГОСТ Р 7.0.97-2016 (Россия), ДСТУ 4163:2020
-  (Украина, правило «3-2-2-1»), Инструкция по делопроизводству (Беларусь),
-  DIN 5008 Form A (Германия), GB/T 9704-2012 (Китай, поля 37/35/28/26 и
-  仿宋 16 pt), 공문서 작성 및 관리규정 (Корея), Manual de Redação da
-  Presidência (Бразилия), US business letter block format + The Bluebook
-  (США), Australian Government Style Manual, Resmî Yazışma Yönetmeliği
-  (Турция) и честные конвенции для стран без обязательного стандарта.
-- Генераторы .docx/.pdf применяют поля страницы, базовый кегль и красную
-  строку стандарта страны (в США/Германии/Франции — блок-стиль без красной
-  строки, как принято); форма показывает «Оформление документа: …» с
-  подсказкой, что стандарт требует.
-- Еженедельная джоба проверки ссылок теперь проверяет и источники стандартов.
-- Процессуальные чек-листы реквизитов (Россия) как автотесты: иски — ст. 131
-  ГПК РФ (суд, стороны, просительная часть, приложения), судебный приказ —
-  ст. 124, жалобы — ст. 320/322; структурный реквизит больше не потеряется.
-- **Шаблоны на основе официальных бланков — только public domain.** США:
-  ходатайство об освобождении от судебных расходов по официальному бланку
-  AO 240 (28 U.S.C. § 1915), жалоба о жилищной дискриминации по бланку
-  HUD-903 (Fair Housing Act), аффидевит о налоговой краже личности по бланку
-  IRS Form 14039, письмо коллектору — оспаривание долга и прекращение
-  звонков (FDCPA, 15 U.S.C. §§ 1692c, 1692g). Россия: возражение на судебный
-  приказ (ст. 128–129 ГПК РФ) и заявление об отмене заочного решения
-  (ст. 233–244 ГПК РФ) — написаны из норм закона; коммерческие «образцы»
-  (КонсультантПлюс, amulex и т.п.) намеренно не копировались. Каталог:
-  798 шаблонов (США 35, Россия 104).
+- **National document formatting standards** for all 22 countries: a
+  registry in `src/data/standards.ts` — GOST R 7.0.97-2016 (Russia),
+  DSTU 4163:2020 (Ukraine, the "3-2-2-1" rule), the Records Management
+  Instruction (Belarus), DIN 5008 Form A (Germany), GB/T 9704-2012 (China,
+  margins 37/35/28/26 and 仿宋 16 pt), 공문서 작성 및 관리규정 (South Korea),
+  Manual de Redação da Presidência (Brazil), US business letter block
+  format + The Bluebook (USA), Australian Government Style Manual,
+  Resmî Yazışma Yönetmeliği (Turkey), and honest conventions for countries
+  without a mandatory standard.
+- The .docx/.pdf generators apply the country standard's page margins, base
+  font size and first-line indent (US/Germany/France use block style without
+  a first-line indent, as is customary); the form shows "Document
+  formatting: …" with a hint about what the standard requires.
+- The weekly link-check job now also checks the standards' sources.
+- Procedural requisite checklists (Russia) as automated tests: lawsuits —
+  Art. 131 of the Civil Procedure Code of the Russian Federation (the court,
+  the parties, the prayer for relief, attachments), court orders — Art. 124,
+  appeals — Art. 320/322; a structural requisite can no longer go missing.
+- **Templates based on official forms — public domain only.** USA: a motion
+  to waive court costs based on the official AO 240 form (28 U.S.C. § 1915),
+  a housing discrimination complaint based on the HUD-903 form (Fair Housing
+  Act), a tax-related identity theft affidavit based on IRS Form 14039, a
+  letter to a debt collector — disputing the debt and stopping the calls
+  (FDCPA, 15 U.S.C. §§ 1692c, 1692g). Russia: an objection to a court order
+  (Art. 128–129 of the Civil Procedure Code of the Russian Federation) and a
+  motion to set aside a default judgment (Art. 233–244 of the Civil
+  Procedure Code of the Russian Federation) — written from the statutory
+  norms; commercial "samples" (ConsultantPlus, amulex and the like) were
+  deliberately not copied. Catalog: 798 templates (USA 35, Russia 104).
 
-### Изменено
+### Changed
 
-- PDF для России: правое поле 15 мм → 10 мм — унификация с docx по
-  ГОСТ Р 7.0.97-2016 (расхождение существовало с v0.5.1).
-- README/package.json: «22 страны» → «38 стран»; описание шаблонной базы расширено законами новых стран.
+- PDF for Russia: right margin 15 mm → 10 mm — unification with docx per
+  GOST R 7.0.97-2016 (the discrepancy had existed since v0.5.1).
+- README/package.json: "22 countries" → "38 countries"; the template base
+  description expanded with the laws of the new countries.
 
 ## [0.5.1] — 2026-10-21
 
-Волна заявлений по Трудовому кодексу РФ. Отправная точка — запрос первого
-пользователя из «работы»: дни по уходу за ребёнком-инвалидом, отпуск по уходу
-за ребёнком до полутора-трёх лет, согласие на работу в выходные и праздничные
-дни. Названия и оформление сверены с ТК РФ, затем набор доведён до полного
-покрытия базовых прав работника: заявления на всё, на что работник имеет право
-по кодексу. Заодно документы приведены к ГОСТ Р 7.0.97-2016 по полям страницы.
+A wave of applications under the Labor Code of the Russian Federation. The
+starting point was the first user's request on "work": days off to care for a
+disabled child, childcare leave for a child up to 1.5–3 years old, consent to
+work on days off and public holidays. Titles and formatting were checked
+against the Labor Code, and then the set was brought to full coverage of the
+employee's basic rights: an application for everything the employee is
+entitled to under the code. Along the way, the documents were brought into
+line with GOST R 7.0.97-2016 page margins.
 
-### Добавлено
+### Added
 
-- **29 шаблонов по ТК РФ** (Россия: 73 → 102 шаблона), все — с правовым
-  основанием (статьи кодекса) в тексте:
-  - запрошенные первым пользователем: дополнительные выходные по уходу за
-    ребёнком-инвалидом (ст. 262 + Постановление Правительства № 1720 — 4
-    оплачиваемых дня в месяц по письменному заявлению), отпуск по уходу за
-    ребёнком до 1,5/3 лет (ст. 256), согласие на работу в выходной и
-    праздничный день (ст. 113, оплата по ст. 153);
-  - отпуска: по беременности и родам (ст. 255), перенос (ст. 124),
-    продление из-за больничного, учебный (ст. 173), отзыв из отпуска
-    (ст. 125), компенсация за неиспользованный (ст. 126);
-  - рабочее время: сверхурочные (ст. 99/152), ночная работа (ст. 96/154),
-    неполное рабочее время (ст. 93), смена режима (ст. 100/102), отгул за
-    работу в выходной (ст. 153);
-  - семья и дети: 4 дня без содержания в случаях ст. 263, неполное время по
-    уходу (ст. 93/256), перерывы для кормления (ст. 258);
-  - приём и перемещения: допущение к работе (ст. 64/68), перевод (ст. 72,
-    72.1/77), совмещение должностей (ст. 60.2/151), дистанционная работа
-    (ст. 312.1–312.9);
-  - увольнение и документы: соглашение сторон (ст. 78), отзыв заявления об
-    увольнении (ст. 80), выдача документов при увольнении (ст. 62/84.1/140),
-    справка о зарплате (ст. 62), справка о заработке за 2 года (255-ФЗ),
-    СТД-Р (ст. 62/66.1);
-  - защита прав: претензия о невыплате зарплаты (ст. 136/142/236), жалоба в
-    государственную инспекцию труда (ст. 356–358).
-- Подгруппы в каталоге «Работа»: «Приём и перевод», «Рабочее время и режим»,
-  «Семья и дети: гарантии» — у других стран они не показываются (пустые
-  подгруппы скрываются).
-- Тесты `tests/work-tk.test.ts` (12 проверок): статьи ТК в основаниях,
-  корректные заголовки СОГЛАСИЕ/ЗАЯВЛЕНИЕ, шапка-справа и подпись/дата,
-  подгруппы каталога.
+- **29 templates under the Labor Code of the Russian Federation** (Russia:
+  73 → 102 templates), all with a legal basis (code articles) in the text:
+  - requested by the first user: extra days off to care for a disabled child
+    (Art. 262 + Government Decree No. 1720 — 4 paid days per month upon a
+    written application), childcare leave for a child up to 1.5/3 years
+    (Art. 256), consent to work on a day off or public holiday (Art. 113,
+    paid per Art. 153);
+  - leaves: maternity leave (Art. 255), postponement (Art. 124), extension
+    due to sick leave, study leave (Art. 173), recall from leave (Art. 125),
+    compensation for unused leave (Art. 126);
+  - working time: overtime (Art. 99/152), night work (Art. 96/154),
+    part-time work (Art. 93), schedule change (Art. 100/102), a compensatory
+    day off for working on a day off (Art. 153);
+  - family and children: 4 unpaid days in the cases of Art. 263, reduced
+    hours for caregiving (Art. 93/256), breastfeeding breaks (Art. 258);
+  - hiring and transfers: admission to work (Art. 64/68), transfer
+    (Art. 72, 72.1/77), combining positions (Art. 60.2/151), remote work
+    (Art. 312.1–312.9);
+  - termination and documents: termination by mutual agreement (Art. 78),
+    withdrawal of the resignation letter (Art. 80), issuance of documents
+    upon dismissal (Art. 62/84.1/140), a salary certificate (Art. 62), a
+    certificate of earnings for 2 years (Federal Law No. 255-FZ), СТД-Р
+    (Art. 62/66.1);
+  - rights protection: a claim for unpaid wages (Art. 136/142/236), a
+    complaint to the State Labor Inspectorate (Art. 356–358).
+- Subgroups in the "Work" catalog: "Hiring and Transfer", "Working Time and
+  Schedule", "Family and Children: Guarantees" — they are not shown for
+  other countries (empty subgroups are hidden).
+- Tests `tests/work-tk.test.ts` (12 checks): Labor Code articles in the
+  legal bases, correct CONSENT/APPLICATION headings, a right-aligned header
+  and signature/date lines, catalog subgroups.
 
-### Изменено
+### Changed
 
-- Оформление docx приведено к ГОСТ Р 7.0.97-2016: правое поле 15 мм → 10 мм
-  (левое 30 мм — под длительный срок хранения, верхнее/нижнее 20 мм, отступ
-  первой строки 1,25 см были раньше).
+- docx formatting brought into line with GOST R 7.0.97-2016: right margin
+  15 mm → 10 mm (a 30 mm left margin for long-term archival storage,
+  20 mm top/bottom margins and a 1.25 cm first-line indent were already in
+  place).
 
 ## [0.5.0] — 2026-10-21
 
-Волна «приземлённых» шаблонов — то, с чем человек идёт в суд, к участковому
-или в управляющую компанию, плюс два удобства по собственной обратной связи:
-документы раньше сохранялись молча в «Загрузки» (легко принять за неработающую
-кнопку), а целостность каталога и запуск сборок теперь проверяются тестами до
-релиза, а не после.
+A wave of "grounded" templates — the things a person takes to court, to the
+district police officer or to the management company — plus two conveniences
+from our own feedback: documents used to be saved silently to "Downloads"
+(easy to mistake for a broken button), and catalog integrity and build runs
+are now verified by tests before a release, not after.
 
-### Добавлено
+### Added
 
-- **Волна 4 — «приземлённые» шаблоны, +110 позиций** (653 → 763): жалоба/
-  заявление на шумного соседа, соседи по участку, споры с УК и ТСЖ, ГИБДД,
-  расписки под жизненные ситуации и прочее — по нормам каждой из 22 стран.
-- Диалог «Куда сохранить» для .docx/.pdf в настольной версии (Electron
-  `showSaveDialog`): по умолчанию «Документы», фильтры по типу файла; путь
-  больше не молчаливый.
-- Юнит-тесты (44): структура и целостность каталога, генерация docx/pdf,
-  подстановка значений и длинные даты на 21 языке интерфейса, регрессия
-  резолвера `app://`; смоук-запуск окна Electron (`--smoke`) с проверкой DOM.
-- CI: тесты и smoke перед сборкой релиза — красный тест отменяет выпуск;
-  еженедельная джоба проверки внешних ссылок каталога.
+- **Wave 4 — "grounded" templates, +110 items** (653 → 763): a complaint/
+  application about a noisy neighbor, neighbors over land plots, disputes
+  with the management company and homeowners' association, the traffic
+  police (GIBDD), IOUs for everyday situations and more — under the rules of
+  each of the 22 countries.
+- A "Where to save" dialog for .docx/.pdf in the desktop version (Electron
+  `showSaveDialog`): "Documents" by default, file-type filters; the path is
+  no longer silent.
+- Unit tests (44): catalog structure and integrity, docx/pdf generation,
+  value substitution and long dates in 21 interface languages, a regression
+  for the `app://` resolver; a smoke launch of the Electron window
+  (`--smoke`) with DOM checks.
+- CI: tests and smoke before the release build — a red test cancels the
+  release; a weekly job checking the catalog's external links.
 
-### Исправлено
+### Fixed
 
-- `release.yml`: `name` с двоеточием ломал YAML-парсер (startup_failure) —
-  повтор известного инцидента 0.1.x, закавычено снова.
+- `release.yml`: a `name` with a colon broke the YAML parser
+  (startup_failure) — a repeat of the known 0.1.x incident; quoted again.
 
 ## [0.4.0] — 2026-10-20
 
-Версия-реанимация Windows-сборки: приложение запускалось, но процесс висел без
-окна. Параллельно — смена брендинга (логотип Z остался от шаблонного проекта,
-его место заняла иконка Android-версии) и две волны контента.
+The version that revived the Windows build: the app started, but the process
+hung without a window. In parallel — a rebranding (the Z logo was left over
+from the template project and was replaced by the Android version's icon) and
+two content waves.
 
-### Исправлено
+### Fixed
 
-- **Запуск настольной версии**: рекурсия в обработчике протокола `app://`
-  (fetch внутри своего же протокола) — процесс стартовал и повисал без окна,
-  что на Windows выглядело как «не запускается». Теперь файлы отдаются через
-  `pathToFileURL`, у `loadURL` есть обработчик ошибки с понятным сообщением.
-- Безопасность: Electron 38 → 44 и electron-builder 26.15.3 — закрыты
-  high-уязвимости из dependabot; CI-воркфлоу получили явные `permissions`
-  (code scanning alerts #4, #5).
+- **Desktop launch**: recursion in the `app://` protocol handler (a fetch
+  within its own protocol) — the process started and hung without a window,
+  which on Windows looked like "it won't start". Files are now served via
+  `pathToFileURL`, and `loadURL` has an error handler with a clear message.
+- Security: Electron 38 → 44 and electron-builder 26.15.3 — the high
+  vulnerabilities from dependabot are closed; the CI workflows got explicit
+  `permissions` (code scanning alerts #4, #5).
 
-### Добавлено
+### Added
 
-- **Волна исковых заявлений, +62 шаблона** (410 → 472): алименты, расторжение
-  брака, раздел имущества, взыскание долгов, ДТП, защита прав потребителей —
-  по праву каждой страны.
-- **Волна 3 — налоги/банки и соцзащита/пенсии, +90 шаблонов** (472 → 653).
-- Иконка и сплэш из Android-версии вместо логотипа Z, favicon `public/logo.png`.
+- **A wave of lawsuits, +62 templates** (410 → 472): alimony, divorce,
+  property division, debt collection, traffic accidents, consumer rights
+  protection — under each country's law.
+- **Wave 3 — taxes/banks and social security/pensions, +90 templates**
+  (472 → 653).
+- Icon and splash from the Android version instead of the Z logo, favicon
+  `public/logo.png`.
 
 ## [0.3.0] — 2026-10-20
 
-Версия доводки Android: три дефекта, из-за которых приложение выглядело
-«сырым» на телефоне, плюс большой шаг по охвату — интерфейс на языках всех
-стран каталога и 145 новых шаблонов.
+An Android-polishing release: three defects that made the app look "raw" on
+a phone, plus a big coverage step — an interface in the languages of all
+catalog countries and 145 new templates.
 
-### Исправлено
+### Fixed
 
-- **Android: сохранение документов** — `<a download>` не работает в WebView;
-  файл теперь пишется в кэш и открывается системным меню «Поделиться».
-- **Android: статус-бар** — интерфейс не залезает под системную панель
-  (opt-out от edge-to-edge Android 15, фирменный цвет, `adjustResize`).
-- **Android: кнопка «Назад»** — навигирует по стеку экранов, а не сворачивает
-  приложение.
-- `titleDoc` для 55 не-ru/en шаблонов: откатился при правке блоков, новые
-  добавлялись без него; `check-data` снова зелёный.
+- **Android: saving documents** — `<a download>` does not work in a WebView;
+  the file is now written to the cache and opened via the system "Share"
+  menu.
+- **Android: status bar** — the interface no longer extends under the system
+  bar (opt-out from Android 15 edge-to-edge, brand color, `adjustResize`).
+- **Android: Back button** — navigates the screen stack instead of
+  minimizing the app.
+- `titleDoc` for 55 non-ru/en templates: it dropped off when blocks were
+  edited, and new ones were added without it; `check-data` is green again.
 
-### Добавлено
+### Added
 
-- **Интерфейс переведён на 21 язык** (языки всех стран каталога), поддержка RTL.
-- **Каталог 265 → 410**: иски (алименты, развод, раздел имущества, долги, ДТП,
-  потребзащита), платные медуслуги в госбольницах, жалобы в госорганы,
-  налоговые вычеты и возражения, банковские споры, пособия.
-- Onboarding: выбор страны прокручивает экран к кнопке «Начать».
-- Probe-воркфлоу для диагностики mac-раннеров; релиз публикуется без ожидания
-  очереди macOS-джобы.
+- **The interface translated into 21 languages** (the languages of all
+  catalog countries), RTL support.
+- **Catalog 265 → 410**: lawsuits (alimony, divorce, property division,
+  debts, traffic accidents, consumer protection), paid medical services in
+  state hospitals, complaints to government agencies, tax deductions and
+  objections, banking disputes, benefits.
+- Onboarding: choosing a country scrolls the screen to the "Start" button.
+- A probe workflow for diagnosing macOS runners; the release is published
+  without waiting for the macOS job's queue.
 
 ## [0.2.0] — 2026-10-19
 
-Архитектурный разворот: серверная версия 0.1.3 требовала запуска приложения на
-своём сервере — 0.2.0 работает полностью офлайн, документы собираются прямо на
-устройстве. Плюс каталог расширен с 10 до 22 стран.
+An architectural reversal: the server-based 0.1.3 required running the app
+on your own server — 0.2.0 works fully offline, with documents assembled
+right on the device. Plus the catalog expanded from 10 to 22 countries.
 
-### Изменено
+### Changed
 
-- **Автономная архитектура**: генерация .docx/.pdf на устройстве, статический
-  экспорт Next.js, каталог — встроенные данные без сервера и БД; установка
-  сводится к «скачал — открыл».
-- Документы по стандартам каждой страны: ТК РФ и ЗоЗПП, ТК РК/ТК РБ, КЗпП,
-  BGB и Bundesurlaubsgesetz, Code du travail, Kodeks pracy, 劳动合同法,
-  労働基準法, 근로기준법, İş Kanunu № 4857, CLT и CDC, Fair Work Act и другие.
+- **Standalone architecture**: .docx/.pdf generation on the device, a static
+  Next.js export, the catalog as embedded data with no server or database;
+  installation comes down to "download — open".
+- Documents per each country's standards: the Labor Code of the Russian
+  Federation and the Consumer Rights Protection Law, the Labor Codes of
+  Kazakhstan/Belarus, Ukraine's Code of Labor Laws (KZpP), BGB and
+  Bundesurlaubsgesetz, Code du travail, Kodeks pracy, 劳动合同法,
+  労働基準法, 근로기준법, İş Kanunu No. 4857, CLT and CDC, Fair Work Act
+  and others.
 
-### Добавлено
+### Added
 
-- **Каталог 10 → 22 страны**, добавлено 21 государство: Казахстан, Беларусь, Украина, Узбекистан,
-  Кыргызстан, Таджикистан, Армения, Азербайджан, Молдова, США, Германия,
-  Франция, Польша, Китай, Япония, Южная Корея, Турция, Израиль, Бразилия,
-  Аргентина, Австралия.
-- Шрифты PDF: подмножества Noto Serif для китайского/японского/корейского,
-  RTL-движок для иврита с компенсацией разворота fontkit.
-- Развёртывание web-версии: инструкция для nginx/Apache/GitHub Pages и
-  примеры для Caddy, Docker, Cloudflare Pages (`deploy/README-DEPLOY.txt`).
+- **Catalog 10 → 22 countries**, 21 states added: Kazakhstan, Belarus,
+  Ukraine, Uzbekistan, Kyrgyzstan, Tajikistan, Armenia, Azerbaijan,
+  Moldova, USA, Germany, France, Poland, China, Japan, South Korea, Turkey,
+  Israel, Brazil, Argentina, Australia.
+- PDF fonts: Noto Serif subsets for Chinese/Japanese/Korean, an RTL engine
+  for Hebrew with compensation for fontkit's reversal.
+- Web version deployment: instructions for nginx/Apache/GitHub Pages and
+  examples for Caddy, Docker, Cloudflare Pages (`deploy/README-DEPLOY.txt`).
 
 ## [0.1.3] — 2026-10-19
 
-Первая опубликованная версия (0.1.0–0.1.2 остались в истории коммитов:
-релизные прогоны падали на настройке конвейера — учтено в примечаниях ниже).
-Серверное веб-приложение (Next.js 16 + SQLite): каталог заявлений, жалоб,
-претензий, исков, расписок, доверенностей и обращений в ведомства по России
-и 9 странам СНГ; интерфейс русский/English, язык документа — государственный
-язык выбранной страны; экспорт .docx (Times New Roman 14 pt, поля по
-ГОСТ Р 7.0.97-2016, полуторный интервал) и .pdf; предупреждения для шаблонов
-«только от руки» и карточки госпорталов (Госуслуги, Diia, eGov, Tunduk, myGov).
+The first published version (0.1.0–0.1.2 remain in the commit history:
+release runs failed on pipeline setup — accounted for in the notes below).
+A server-side web application (Next.js 16 + SQLite): a catalog of
+applications, complaints, claims, lawsuits, IOUs, powers of attorney and
+requests to government agencies for Russia and 9 CIS countries; the
+interface is Russian/English, and the document language is the official
+language of the selected country; export to .docx (Times New Roman 14 pt,
+margins per GOST R 7.0.97-2016, 1.5 line spacing) and .pdf; warnings for
+"handwriting only" templates and government portal cards (Gosuslugi, Diia,
+eGov, Tunduk, myGov).
 
-### Технические детали
+### Technical details
 
-Опыт релизного конвейера, собранный этими пятью коммитами и больше не
-повторявшийся: SHA-пины GitHub Actions — литеральными значениями (env-контекст
-в `uses` не вычисляется при парсинге); `versionCode` APK — из номера прогона CI
-(`fetch-depth: 1` ломал подсчёт коммитов, обновления не ставились поверх
-старых APK); bun не запускает `postinstall` — явный `prisma generate`;
-standalone `app/package.json` без `main` затирал корневой манифест
-electron-builder (entry not found); в релизный артефакт desktop попадал
-`win-unpacked` — оставлены только установочные файлы.
+Release pipeline experience gathered by these five commits and never
+repeated since: SHA-pinning GitHub Actions to literal values (the env
+context in `uses` is not evaluated at parse time); the APK `versionCode`
+from the CI run number (`fetch-depth: 1` broke the commit count, so updates
+did not install over old APKs); bun does not run `postinstall` — an explicit
+`prisma generate`; a standalone `app/package.json` without `main` overwrote
+the root manifest for electron-builder (entry not found); the desktop
+release artifact included `win-unpacked` — only the installer files kept.
 
 [0.5.1]: https://github.com/RVMXL/DocGen/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/RVMXL/DocGen/compare/v0.4.0...v0.5.0
