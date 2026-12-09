@@ -13,10 +13,4 @@ documents are generated right on the device.
 SHA-256 checksums — in the `SHA256SUMS.txt` file in the release.
 Android is signed with a stable key: the certificate SHA-256 is in the README ("Android" section).
 
-The macOS build may be added to the release by a separate job a bit later —
-GitHub mac runners are often queued.
-
-There is no iOS build: publishing requires an Apple Developer Program account and Apple signing (see the README → "Download").
-
-
 **Full Changelog**: https://github.com/RVMXL/DocGen/compare/v0.4.0...v0.5.0

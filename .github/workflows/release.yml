@@ -3,16 +3,14 @@
 # Приложение САМОДОСТАТОЧНОЕ (документы генерируются на устройстве, сервера нет):
 #   - web-package:  статический сайт (out/) в zip — развернуть на любом хостинге;
 #   - desktop:      Windows/Linux (matrix) — Electron со статикой внутри;
-#   - desktop-mac:  macOS — ОТДЕЛЬНАЯ джоба: mac-раннеры часто в очереди,
-#                   публикация релиза из-за них НЕ блокируется;
+#   - desktop-mac:  macOS — отдельная джоба, .dmg досылается в релиз
+#                   после публикации;
 #   - android:      подписанный APK (ключ из Secrets, SHA-пин, сверка сертификата).
 #
-# Примечания к релизу = секция версии из CHANGELOG.md: тег v0.6.0 → «## [0.6.0]».
-# Гейт проверяет наличие секции ДО сборок; затем секция склеивается с описанием
-# артефактов и публикуется как тело релиза (generate_release_notes добавит
-# «Full Changelog» в конец автоматически).
-#
-# iOS-сборки нет: публикация требует Apple Developer Program и подписи Apple (README → «Скачать»).
+# Примечания к релизу = переключатель языка (docs/RELEASE-<ver>.ru.md создаётся
+# до тега, см. docs/release-checklist.md) + секция версии из CHANGELOG.md
+# (тег v0.6.0 → «## [0.6.0]», гейт проверяет её наличие ДО сборок) + блурб
+# об артефактах (generate_release_notes добавит «Full Changelog» в конец).
 
 name: release
 
@@ -298,27 +296,27 @@ jobs:
               sys.exit(f"✗ в CHANGELOG.md нет секции [{ver}]")
           section = m.group(1).strip("\n")
 
+          switcher = (
+              f"[Русский](https://github.com/RVMXL/DocGen/blob/main/"
+              f"docs/RELEASE-{ver}.ru.md) | English"
+          )
+
           blurb = """
-          Самодостаточные сборки для всех платформ: интернет и сервер НЕ нужны,
-          документы генерируются прямо на устройстве.
+          Self-contained builds for all platforms: the internet and a server are NOT needed,
+          documents are generated right on the device.
 
-          **Windows / Linux / macOS** — настольные приложения (Electron).
-          **Android** — приложение (APK), работает полностью офлайн.
-          **Web** — статический сайт: распакуйте и разверните на любом хостинге
-          (nginx, Apache, GitHub Pages — см. README → «Развёртывание web-версии»).
+          **Windows / Linux / macOS** — desktop apps (Electron).
+          **Android** — the app (APK), fully offline.
+          **Web** — a static site: unpack and deploy on any hosting
+          (nginx, Apache, GitHub Pages — see the README → "Deploying the web version").
 
-          Контрольные суммы SHA-256 — в файле `SHA256SUMS.txt` в составе релиза.
-          Android подписан стабильным ключом: SHA-256 сертификата — в README (раздел «Android»).
-
-          Сборка macOS добавляется в релиз отдельной джобой чуть позже —
-          mac-раннеры нередко стоят в очереди GitHub.
-
-          iOS-сборки нет: публикация требует аккаунта Apple Developer Program и подписи Apple (см. README → «Скачать»).
+          SHA-256 checksums — in the `SHA256SUMS.txt` file in the release.
+          Android is signed with a stable key: the certificate SHA-256 is in the README ("Android" section).
           """
 
-          body = section + "\n\n---\n\n" + blurb.strip("\n") + "\n"
+          body = switcher + "\n\n" + section + "\n\n---\n\n" + blurb.strip("\n") + "\n"
           pathlib.Path("release-notes.md").write_text(body, encoding="utf-8")
-          print(f"✓ release-notes.md: секция [{ver}] + описание артефактов")
+          print(f"✓ release-notes.md: переключатель + секция [{ver}] + описание артефактов")
           PY
 
       - name: Скачать все артефакты

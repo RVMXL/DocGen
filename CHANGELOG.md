@@ -10,8 +10,7 @@ format follows the spirit of Keep a Changelog, and versions follow semver
 **Release policy:** all releases are published marked **prerelease** — until
 user feedback accumulates. A push of a `v*` tag triggers the release pipeline:
 unit tests, smoke checks, and a build of all platforms (Windows / Linux /
-macOS / Android / web) in a single release. The macOS artifact often appears
-in the release later than the rest — GitHub's macOS runners are queued.
+macOS / Android / web) in a single release.
 
 The per-version change history is duplicated in the release notes; the full
 diff is available via the "Full Changelog" links on the release page.
@@ -20,7 +19,7 @@ diff is available via the "Full Changelog" links on the release page.
 
 ### Fixed
 
-- **Desktop: generated documents were never saved (Windows and all OSes)** —
+- **Desktop (Electron): generated documents were never saved (Windows / Linux / macOS)** —
   in Electron 44+ calling `event.preventDefault()` in the session
   `will-download` handler cancels the download immediately
   (`session.cc: item->Cancel(true) + item->Remove()`). The previous handler

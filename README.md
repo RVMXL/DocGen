@@ -38,13 +38,13 @@ Ready-made builds are in the **[Releases](https://github.com/RVMXL/DocGen/releas
 | `DocGen-<ver>-win64-setup.exe` | Windows 10/11 (x64) | Installer: a standalone desktop app |
 | `DocGen-<ver>-linux-x64.AppImage` | Linux (x86_64) | Portable build: run it — it works |
 | `DocGen-<ver>-linux-x64.deb` | Debian/Ubuntu (x64) | Package for installation |
-| `DocGen-<ver>-mac-arm64.dmg` | macOS Apple Silicon (M1–M4) | Standalone app (added to the release by a separate job and may appear a bit later than the rest) |
+| `DocGen-<ver>-mac-arm64.dmg` | macOS Apple Silicon (M1–M4) | Standalone app |
 | `DocGen-<ver>-android.apk` | Android 8.0+ (ARM64) | App, works fully offline |
 | `DocGen-<ver>-web.zip` / `.tar.gz` | any OS | Static site: unpack it and deploy it on any hosting (instructions inside: `deploy/README-DEPLOY.txt` and in the repository) |
 
 Document generation runs on the device (docx + pdf-lib in the WebView/browser) — no server is needed on any platform.
 
-**iOS**: no build. Publishing an iPhone app requires an Apple Developer Program account ($99/year), a Mac with Xcode and signing with Apple certificates — installing "outside the App Store" without an account is impossible in principle. Until there is an iOS version, the web version opens in Safari; if an Apple Developer account appears, the build is added to this same release pipeline.
+**iOS**: no build.
 
 ## Deploying the web version
 
