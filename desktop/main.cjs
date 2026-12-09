@@ -107,15 +107,18 @@ function createWindow() {
     }
   });
 
-  // .docx/.pdf: показываем диалог «Куда сохранить» (иначе файл молча летит в «Загрузки»
-  // и пользователь думает, что ничего не произошло). blob:URL качается через ту же сессию.
+  // .docx/.pdf: показываем диалог «Куда сохранить».
+  // ВАЖНО (Electron 44+): preventDefault() в will-download ОТМЕНЯЕТ загрузку
+  // (session.cc: item->Cancel(true) + item->Remove()) — прежний паттерн
+  // «preventDefault → async dialog → setSavePath» молча терял файл на всех ОС.
+  // Поэтому путь выбираем СИНХРОННО (showSaveDialogSync) внутри колбэка и задаём
+  // setSavePath в нём же; preventDefault — только при отказе пользователя.
   session.defaultSession.on('will-download', (event, item) => {
     if (SMOKE) {
-      event.preventDefault();
+      event.preventDefault(); // в smoke скачивание просто отменяем
       console.log('SMOKE:download ' + item.getFilename());
       return;
     }
-    event.preventDefault();
     const name = item.getFilename();
     const ext = path.extname(name).toLowerCase();
     const filters = ext === '.pdf'
@@ -125,15 +128,17 @@ function createWindow() {
     const baseDir = lastSaveDir && fs.existsSync(lastSaveDir)
       ? lastSaveDir
       : app.getPath('documents');
-    dialog.showSaveDialog(mainWindow, {
+    const filePath = dialog.showSaveDialogSync(mainWindow, {
       title: 'Сохранить документ',
       defaultPath: path.join(baseDir, name),
       filters,
-    }).then(({ canceled, filePath }) => {
-      if (canceled || !filePath) return; // отмена — ничего не скачиваем
-      lastSaveDir = path.dirname(filePath);
-      item.setSavePath(filePath);
     });
+    if (!filePath) {
+      event.preventDefault(); // отмена пользователя — отменяем загрузку
+      return;
+    }
+    lastSaveDir = path.dirname(filePath);
+    item.setSavePath(filePath);
   });
 
   mainWindow.on('closed', () => { mainWindow = null; });

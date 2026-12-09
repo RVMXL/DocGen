@@ -16,6 +16,40 @@ in the release later than the rest — GitHub's macOS runners are queued.
 The per-version change history is duplicated in the release notes; the full
 diff is available via the "Full Changelog" links on the release page.
 
+## [0.6.3] — 2026-12-10
+
+### Fixed
+
+- **Desktop: generated documents were never saved (Windows and all OSes)** —
+  in Electron 44+ calling `event.preventDefault()` in the session
+  `will-download` handler cancels the download immediately
+  (`session.cc: item->Cancel(true) + item->Remove()`). The previous handler
+  pattern — preventDefault, then an async save dialog, then
+  `item.setSavePath()` on the already-dead item — silently dropped the file
+  while the renderer still showed a success toast. The dialog is now shown
+  synchronously (`dialog.showSaveDialogSync`) inside the callback and the
+  path is set before the handler returns; `preventDefault` is used only when
+  the user cancels. Verified on a headless Electron 44 harness (blob over the
+  custom `app://` protocol); an anti-regression check added to
+  tests/structure.test.ts.
+
+### Changed
+
+- **New app icon** — replaces the default Capacitor icon in the same palette
+  (dark graphite + white): a document sheet with a folded corner. Regenerated
+  for all densities (Android `mipmap-*`: launcher / round / adaptive
+  foreground, adaptive background #FFFFFF → #2D2D2D), desktop
+  `icon.png`/`icon.ico` (16–256), favicon `public/logo.png`, and the
+  `@capacitor/assets` master (`mobile-assets/icon-only.png`). Reproducible:
+  `python3 tools/make-icons.py`.
+- **English social preview** — `.github/social-preview.png` regenerated in
+  English (the repository's primary language): the same document glyph, the
+  tagline, and real catalog figures (38 countries, 1295 templates).
+  Reproducible: `python3 tools/make-social-preview.py`.
+- **Links** — au-gov-accc portal URL updated after the ACCC site
+  restructuring (`about-us/contact-us-or-report-an-issue`, web-verified);
+  the check-links CI gate is green again.
+
 ## [0.6.2] — 2026-10-25
 
 ### Added

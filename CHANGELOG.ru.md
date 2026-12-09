@@ -15,6 +15,38 @@ Linux / macOS / Android / web) одним выпуском. macOS-артефак
 История изменений по версиям дублируется в примечаниях к релизам; полный diff —
 по ссылкам «Full Changelog» на странице релиза.
 
+## [0.6.3] — 2026-12-10
+
+### Исправлено
+
+- **Десктоп: созданные документы не сохранялись (Windows и все ОС)** —
+  в Electron 44+ вызов `event.preventDefault()` в обработчике `will-download`
+  отменяет загрузку немедленно (`session.cc: item->Cancel(true) +
+  item->Remove()`). Прежний паттерн — preventDefault, затем асинхронный диалог
+  сохранения, затем `item.setSavePath()` уже на мёртвом item — молча терял файл,
+  а рендерер показывал тост об успехе. Теперь диалог показывается синхронно
+  (`dialog.showSaveDialogSync`) внутри колбэка, путь задаётся до выхода из
+  обработчика; `preventDefault` используется только при отказе пользователя.
+  Проверено на headless-стенде Electron 44 (blob через кастомный протокол
+  `app://`); в tests/structure.test.ts добавлен анти-регресс.
+
+### Изменено
+
+- **Новая иконка приложения** — вместо дефолтной иконки Capacitor, в тех же
+  оттенках (тёмный графит + белый): лист документа с загнутым уголком.
+  Перегенерирована для всех плотностей (Android `mipmap-*`: launcher / round /
+  adaptive foreground, фон adaptive-иконки #FFFFFF → #2D2D2D), десктоп
+  `icon.png`/`icon.ico` (16–256), favicon `public/logo.png`, мастер
+  `@capacitor/assets` (`mobile-assets/icon-only.png`). Воспроизводимо:
+  `python3 tools/make-icons.py`.
+- **Social preview на английском** — `.github/social-preview.png`
+  перегенерирован на английском (основной язык репозитория): тот же глиф
+  документа, теглайн и реальные цифры каталога (38 стран, 1295 шаблонов).
+  Воспроизводимо: `python3 tools/make-social-preview.py`.
+- **Ссылки** — URL портала au-gov-accc обновлён после перестройки сайта ACCC
+  (`about-us/contact-us-or-report-an-issue`, веб-верифицировано); гейт
+  check-links в CI снова зелёный.
+
 ## [0.6.2] — 2026-10-25
 
 ### Добавлено

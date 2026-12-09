@@ -47,6 +47,18 @@ describe('desktop/main.cjs — диалог сохранения и smoke-реж
     expect(main).toContain('showSaveDialog');
   });
 
+  test('preventDefault не вызывается до setSavePath (Electron 44+: preventDefault в will-download отменяет загрузку — файл молча не сохранялся, v0.6.3)', () => {
+    // инвариант фикса: вне smoke-ветки preventDefault допустим ТОЛЬКО в ветке
+    // отмены пользователем (if (!filePath)), а setSavePath вызывается в колбэке
+    const code = main.split('\n').filter((l) => !l.trim().startsWith('//')).join('\n');
+    const handler = code.split("on('will-download'")[1] ?? '';
+    const body = handler.replace(/if \(SMOKE\) \{[\s\S]*?return;\s*\}/, '');
+    const pd = body.match(/event\.preventDefault\(\)/g) ?? [];
+    expect(pd.length).toBe(1);
+    expect(body).toMatch(/if \(!filePath\) \{\s*event\.preventDefault\(\)/);
+    expect(body).toMatch(/item\.setSavePath\(filePath\)/);
+  });
+
   test('smoke-режим (--smoke) для CI: печатает SMOKE:OK/SMOKE:FAIL и выходит с кодом', () => {
     expect(main).toContain('--smoke');
     expect(main).toContain('SMOKE:OK');
